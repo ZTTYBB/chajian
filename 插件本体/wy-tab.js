@@ -194,12 +194,19 @@
   try {
     var url = ($request && $request.url) || "";
     if (url.indexOf("/api/link/home/framework/tab") >= 0) {
-      var obj0 = JSON.parse($response.body);
+      var raw0 = $response.bodyBytes || $response.body;
+      var bytes0 = typeof raw0 === "string" ? utf8Encode(raw0) : Array.prototype.slice.call(raw0);
+      if (bytes0[0] === 0x1f && bytes0[1] === 0x8b) {
+        var un0 = ungzip(bytes0);
+        if (un0) bytes0 = un0;
+      }
+      var obj0 = JSON.parse(utf8Decode(bytes0));
       var list0 = obj0 && obj0.data && obj0.data.commonResourceList;
       if (list0 && list0.length) {
         obj0.data.commonResourceList = list0.filter(function (i) { return i.title !== "关注"; });
         try { $notification.post("wy-tab", "filtered-bottom", "" + obj0.data.commonResourceList.length); } catch (e) {}
-        $done({ body: JSON.stringify(obj0) });
+        var out0 = new Uint8Array(gzip(utf8Encode(JSON.stringify(obj0))));
+        $done({ body: out0, bodyBytes: out0 });
         return;
       }
       $done({});
