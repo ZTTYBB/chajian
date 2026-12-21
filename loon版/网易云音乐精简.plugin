@@ -4,8 +4,8 @@
 #!system=ios
 
 [Argument]
-top_keep = input,"推荐",tag=顶部保留,desc=多个标签用 | 分隔,如 推荐|音乐
-bottom_hide = input,"关注",tag=底部隐藏,desc=多个标签用 | 分隔
+top_keep = input,"推荐",tag=顶部保留,desc=全部:心动、推荐、年报、音乐、播客、听书;多个用 | 分隔
+bottom_hide = input,"关注",tag=底部隐藏,desc=全部:首页、关注、我的;多个用 | 分隔
 
 [Rule]
 DOMAIN,iadmusicmat.music.126.net,REJECT

@@ -212,7 +212,7 @@
       var obj0 = JSON.parse(utf8Decode(bytes0));
       var list0 = obj0 && obj0.data && obj0.data.commonResourceList;
       if (list0 && list0.length) {
-        obj0.data.commonResourceList = list0.filter(function (i) { return bottomHide.indexOf(i.title) < 0; });
+        obj0.data.commonResourceList = list0.filter(function (i) { return !bottomHide.some(function (k) { return i.title && i.title.indexOf(k) >= 0; }); });
         var out0 = new Uint8Array(gzip(utf8Encode(JSON.stringify(obj0))));
         $done({ body: out0, bodyBytes: out0 });
         return;
@@ -236,11 +236,11 @@
 
     if (url.indexOf("/framework/top/tab") !== -1) {
       obj.data.commonResourceList = list.filter(function (it) {
-        return it && (topKeep.indexOf(it.title) >= 0 || (topKeep.indexOf("推荐") >= 0 && it.resCode === "rcmd"));
+        return it && (topKeep.some(function (k) { return it.title && it.title.indexOf(k) >= 0; }) || (topKeep.indexOf("推荐") >= 0 && it.resCode === "rcmd"));
       });
     } else {
       obj.data.commonResourceList = list.filter(function (it) {
-        return it && bottomHide.indexOf(it.title) < 0;
+        return it && !bottomHide.some(function (k) { return it.title && it.title.indexOf(k) >= 0; });
       });
     }
     if (obj.data.commonResourceList.length === 0) { $done({}); return; }
