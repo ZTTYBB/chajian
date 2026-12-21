@@ -221,7 +221,7 @@
 
     var outBytes = utf8Encode(JSON.stringify(obj));
     if (wasGzip) {
-      outBytes = gzip(outBytes);
+      // variant: plain JSON, no inner gzip
     }
     var encrypted = aesEncrypt(outBytes);
     try { console.log("[wy-tab] filtered"); $notification.post("wy-tab", "filtered", "" + obj.data.commonResourceList.length); } catch (e) {}
