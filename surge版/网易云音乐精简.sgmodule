@@ -3,8 +3,7 @@
 #!author=ZTTYBB
 #!system=ios
 #!arguments=top_keep:"推荐", bottom_hide:"关注"
-#!arguments-desc=top_keep: 顶部保留的标签,多个用 | 分隔。全部标签:心动、推荐、年报、音乐、播客、听书(默认只留推荐)
-bottom_hide: 底部隐藏的标签,多个用 | 分隔。全部标签:首页、关注、我的(默认隐藏关注)
+#!arguments-desc=top_keep: 顶部保留的标签,多个用 | 分隔。全部标签:心动、推荐、年报、音乐、播客、听书(默认只留推荐)\nbottom_hide: 底部隐藏的标签,多个用 | 分隔。全部标签:首页、关注、我的(默认隐藏关注)
 
 [Rule]
 DOMAIN,iadmusicmat.music.126.net,REJECT-NO-DROP
