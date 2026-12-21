@@ -202,7 +202,7 @@
           if (i > 0) args[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
         });
       } else if (argStr) {
-        var parts = argStr.split(";");
+        var parts = argStr.split(",");
         args.top_keep = parts[0];
         args.bottom_hide = parts[1];
       }
