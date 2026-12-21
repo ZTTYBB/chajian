@@ -157,20 +157,43 @@
     } catch (e) {}
     return null;
   }
-  function gzip(bytes) {
-    try {
-      if (typeof $utils !== "undefined" && $utils.gzip) {
-        var r = $utils.gzip(new Uint8Array(bytes));
-        return toBytes(r);
+  function crc32(bytes) {
+    var table = crc32.table;
+    if (!table) {
+      table = crc32.table = [];
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        table[n] = c >>> 0;
       }
-    } catch (e) {}
-    return null;
+    }
+    var crc = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++)
+      crc = table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  function gzip(bytes) {
+    // gzip with stored (uncompressed) deflate blocks; valid gzip, no $utils needed
+    var out = [0x1f,0x8b,8,0,0,0,0,0,0,255];
+    var offset = 0;
+    do {
+      var chunk = Math.min(65535, bytes.length - offset);
+      var last = offset + chunk >= bytes.length ? 1 : 0;
+      out.push(last, chunk & 0xff, (chunk >> 8) & 0xff,
+               (~chunk) & 0xff, ((~chunk) >> 8) & 0xff);
+      for (var i = 0; i < chunk; i++) out.push(bytes[offset + i]);
+      offset += chunk;
+    } while (offset < bytes.length);
+    var crc = crc32(bytes), len = bytes.length >>> 0;
+    out.push(crc & 0xff, (crc >> 8) & 0xff, (crc >> 16) & 0xff, (crc >> 24) & 0xff,
+             len & 0xff, (len >> 8) & 0xff, (len >> 16) & 0xff, (len >> 24) & 0xff);
+    return out;
   }
 
   // ---------- 主逻辑 ----------
   try {
     var url = ($request && $request.url) || "";
-    try { console.log("[wy-tab] hit " + url); } catch (e) {}
+    try { console.log("[wy-tab] hit " + url); $notification.post("wy-tab", "hit", url); } catch (e) {}
     var raw = toBytes($response.bodyBytes || $response.body);
     if (!raw || raw.length % 16 !== 0) { try { console.log("[wy-tab] bad body len=" + (raw && raw.length)); } catch (e) {} $done({}); return; }
 
@@ -198,11 +221,10 @@
 
     var outBytes = utf8Encode(JSON.stringify(obj));
     if (wasGzip) {
-      var gz = gzip(outBytes);
-      if (gz) outBytes = gz;
+      outBytes = gzip(outBytes);
     }
     var encrypted = aesEncrypt(outBytes);
-    try { console.log("[wy-tab] filtered to " + obj.data.commonResourceList.length); } catch (e) {}
+    try { console.log("[wy-tab] filtered"); $notification.post("wy-tab", "filtered", "" + obj.data.commonResourceList.length); } catch (e) {}
     $done({ bodyBytes: new Uint8Array(encrypted) });
   } catch (e) {
     $done({});
