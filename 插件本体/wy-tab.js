@@ -228,6 +228,8 @@
       return;
     }
     var raw = toBytes($response.bodyBytes || $response.body);
+    if (url.indexOf("rcmd/resource") !== -1) { try { $notification.post("wy-ad", "hit", "len=" + (raw && raw.length)); } catch (e) {} }
+    if (raw && isGzip(raw)) { var un0b = ungzip(raw); if (un0b) raw = un0b; }
     if (!raw || raw.length % 16 !== 0) { $done({}); return; }
 
     var plain = aesDecrypt(raw);
@@ -253,6 +255,7 @@
         b.nativeData.banners = kept;
         return true;
       });
+      try { $notification.post("wy-ad", "changed=" + changed, "blocks=" + obj.data.blocks.length); } catch (e) {}
       if (!changed || !obj.data.blocks.length) { $done({}); return; }
       var outB = utf8Encode(JSON.stringify(obj));
       if (wasGzip) outB = gzip(outB);
