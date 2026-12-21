@@ -17,12 +17,12 @@ DOMAIN,iadmatapk.nosdn.127.net,REJECT
 ^https?:\/\/interface\d?\.music\.163\.com\/eapi\/link\/(scene\/show|position\/show\/strategy) reject-dict
 
 [Script]
-http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/top\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=5, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云顶部标签
-http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=5, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云底部标签
+http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/top\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=6, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云顶部标签
+http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=6, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云底部标签
 
-http-response ^https?:\/\/interface\d?\.music\.163\.com\/api\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=5, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云底部标签2
+http-response ^https?:\/\/interface\d?\.music\.163\.com\/api\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=6, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云底部标签2
 
-http-response ^https?:\/\/interface\d?\.music\.163\.com\/eapi\/link\/page\/rcmd\/resource\/show script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=5, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云首页广告
+http-response ^https?:\/\/interface\d?\.music\.163\.com\/eapi\/link\/page\/rcmd\/resource\/show script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=6, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云首页广告
 
 [MITM]
 hostname = interface.music.163.com, interface3.music.163.com, interface6.music.163.com, interface9.music.163.com, ipv4.music.163.com
