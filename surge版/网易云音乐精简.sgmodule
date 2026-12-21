@@ -15,6 +15,7 @@ DOMAIN,iadmatapk.nosdn.127.net,REJECT-NO-DROP
 [Script]
 网易云顶部标签 = type=http-response,pattern=^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/top\/tab,requires-body=1,max-size=0,timeout=20,binary-body-mode=1,script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js
 网易云底部标签 = type=http-response,pattern=^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/tab,requires-body=1,max-size=0,timeout=20,binary-body-mode=1,script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js
+网易云底部标签2 = type=http-response,pattern=^https?:\/\/interface\d?\.music\.163\.com\/api\/link\/home\/framework\/tab,requires-body=1,max-size=0,timeout=20,script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js
 
 [MITM]
 hostname = %APPEND% interface.music.163.com, interface3.music.163.com, interface6.music.163.com, interface9.music.163.com, ipv4.music.163.com

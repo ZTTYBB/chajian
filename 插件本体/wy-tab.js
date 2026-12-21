@@ -193,6 +193,18 @@
   // ---------- 主逻辑 ----------
   try {
     var url = ($request && $request.url) || "";
+    if (url.indexOf("/api/link/home/framework/tab") >= 0) {
+      var obj0 = JSON.parse($response.body);
+      var list0 = obj0 && obj0.data && obj0.data.commonResourceList;
+      if (list0 && list0.length) {
+        obj0.data.commonResourceList = list0.filter(function (i) { return i.title !== "关注"; });
+        try { $notification.post("wy-tab", "filtered-bottom", "" + obj0.data.commonResourceList.length); } catch (e) {}
+        $done({ body: JSON.stringify(obj0) });
+        return;
+      }
+      $done({});
+      return;
+    }
     try { console.log("[wy-tab] hit " + url); $notification.post("wy-tab", "hit", url); } catch (e) {}
     var raw = toBytes($response.bodyBytes || $response.body);
     if (!raw || raw.length % 16 !== 0) { try { console.log("[wy-tab] bad body len=" + (raw && raw.length)); } catch (e) {} $done({}); return; }
@@ -221,11 +233,12 @@
 
     var outBytes = utf8Encode(JSON.stringify(obj));
     if (wasGzip) {
-      // variant: plain JSON, no inner gzip
+      outBytes = gzip(outBytes);
     }
     var encrypted = aesEncrypt(outBytes);
     try { console.log("[wy-tab] filtered"); $notification.post("wy-tab", "filtered", "" + obj.data.commonResourceList.length); } catch (e) {}
-    $done({ bodyBytes: new Uint8Array(encrypted) });
+    var out = new Uint8Array(encrypted);
+    $done({ body: out, bodyBytes: out });
   } catch (e) {
     $done({});
   }
