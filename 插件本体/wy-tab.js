@@ -195,10 +195,17 @@
     var url = ($request && $request.url) || "";
     var args = {};
     try {
-      String(typeof $argument !== "undefined" ? $argument : "").split("&").forEach(function (kv) {
-        var i = kv.indexOf("=");
-        if (i > 0) args[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
-      });
+      var argStr = String(typeof $argument !== "undefined" ? $argument : "");
+      if (argStr.indexOf("=") >= 0) {
+        argStr.split("&").forEach(function (kv) {
+          var i = kv.indexOf("=");
+          if (i > 0) args[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+        });
+      } else if (argStr) {
+        var parts = argStr.split(";");
+        args.top_keep = parts[0];
+        args.bottom_hide = parts[1];
+      }
     } catch (e) {}
     var topKeep = (args.top_keep || "推荐").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
     var bottomHide = (args.bottom_hide || "关注").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
