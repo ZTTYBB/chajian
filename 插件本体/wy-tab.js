@@ -193,6 +193,15 @@
   // ---------- 主逻辑 ----------
   try {
     var url = ($request && $request.url) || "";
+    var args = {};
+    try {
+      String(typeof $argument !== "undefined" ? $argument : "").split("&").forEach(function (kv) {
+        var i = kv.indexOf("=");
+        if (i > 0) args[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+      });
+    } catch (e) {}
+    var topKeep = (args.top_keep || "推荐").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
+    var bottomHide = (args.bottom_hide || "关注").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
     if (url.indexOf("/api/link/home/framework/tab") >= 0) {
       var raw0 = $response.bodyBytes || $response.body;
       var bytes0 = typeof raw0 === "string" ? utf8Encode(raw0) : Array.prototype.slice.call(raw0);
@@ -203,8 +212,7 @@
       var obj0 = JSON.parse(utf8Decode(bytes0));
       var list0 = obj0 && obj0.data && obj0.data.commonResourceList;
       if (list0 && list0.length) {
-        obj0.data.commonResourceList = list0.filter(function (i) { return i.title !== "关注"; });
-        try { $notification.post("wy-tab", "filtered-bottom", "" + obj0.data.commonResourceList.length); } catch (e) {}
+        obj0.data.commonResourceList = list0.filter(function (i) { return bottomHide.indexOf(i.title) < 0; });
         var out0 = new Uint8Array(gzip(utf8Encode(JSON.stringify(obj0))));
         $done({ body: out0, bodyBytes: out0 });
         return;
@@ -212,15 +220,14 @@
       $done({});
       return;
     }
-    try { console.log("[wy-tab] hit " + url); $notification.post("wy-tab", "hit", url); } catch (e) {}
     var raw = toBytes($response.bodyBytes || $response.body);
-    if (!raw || raw.length % 16 !== 0) { try { console.log("[wy-tab] bad body len=" + (raw && raw.length)); } catch (e) {} $done({}); return; }
+    if (!raw || raw.length % 16 !== 0) { $done({}); return; }
 
     var plain = aesDecrypt(raw);
     var wasGzip = isGzip(plain);
     if (wasGzip) {
       var un = ungzip(plain);
-      if (!un) { try { console.log("[wy-tab] ungzip unavailable"); } catch (e) {} $done({}); return; }
+      if (!un) { $done({}); return; }
       plain = un;
     }
     var obj = JSON.parse(utf8Decode(plain));
@@ -229,11 +236,11 @@
 
     if (url.indexOf("/framework/top/tab") !== -1) {
       obj.data.commonResourceList = list.filter(function (it) {
-        return it && (it.title === "推荐" || it.resCode === "rcmd");
+        return it && (topKeep.indexOf(it.title) >= 0 || (topKeep.indexOf("推荐") >= 0 && it.resCode === "rcmd"));
       });
     } else {
       obj.data.commonResourceList = list.filter(function (it) {
-        return it && it.title !== "关注";
+        return it && bottomHide.indexOf(it.title) < 0;
       });
     }
     if (obj.data.commonResourceList.length === 0) { $done({}); return; }
@@ -243,7 +250,6 @@
       outBytes = gzip(outBytes);
     }
     var encrypted = aesEncrypt(outBytes);
-    try { console.log("[wy-tab] filtered"); $notification.post("wy-tab", "filtered", "" + obj.data.commonResourceList.length); } catch (e) {}
     var out = new Uint8Array(encrypted);
     $done({ body: out, bodyBytes: out });
   } catch (e) {
