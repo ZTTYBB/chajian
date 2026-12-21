@@ -170,14 +170,15 @@
   // ---------- 主逻辑 ----------
   try {
     var url = ($request && $request.url) || "";
+    try { console.log("[wy-tab] hit " + url); } catch (e) {}
     var raw = toBytes($response.bodyBytes || $response.body);
-    if (!raw || raw.length % 16 !== 0) { $done({}); return; }
+    if (!raw || raw.length % 16 !== 0) { try { console.log("[wy-tab] bad body len=" + (raw && raw.length)); } catch (e) {} $done({}); return; }
 
     var plain = aesDecrypt(raw);
     var wasGzip = isGzip(plain);
     if (wasGzip) {
       var un = ungzip(plain);
-      if (!un) { $done({}); return; }
+      if (!un) { try { console.log("[wy-tab] ungzip unavailable"); } catch (e) {} $done({}); return; }
       plain = un;
     }
     var obj = JSON.parse(utf8Decode(plain));
@@ -201,6 +202,7 @@
       if (gz) outBytes = gz;
     }
     var encrypted = aesEncrypt(outBytes);
+    try { console.log("[wy-tab] filtered to " + obj.data.commonResourceList.length); } catch (e) {}
     $done({ bodyBytes: new Uint8Array(encrypted) });
   } catch (e) {
     $done({});
