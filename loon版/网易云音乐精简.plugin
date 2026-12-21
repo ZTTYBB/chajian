@@ -4,8 +4,8 @@
 #!system=ios
 
 [Argument]
-top_keep = input,"推荐",tag=顶部保留,desc=全部:心动、推荐、年报、音乐、播客、听书;多个用 | 分隔
-bottom_hide = input,"关注",tag=底部隐藏,desc=全部:首页、关注、我的;多个用 | 分隔
+top_keep = input,"推荐",tag=顶部保留,desc=全部:心动、推荐、年报、音乐、播客、听书;多个用英文逗号 , 分隔
+bottom_hide = input,"关注",tag=底部隐藏,desc=全部:首页、关注、我的;多个用英文逗号 , 分隔
 
 [Rule]
 DOMAIN,iadmusicmat.music.126.net,REJECT
@@ -17,10 +17,10 @@ DOMAIN,iadmatapk.nosdn.127.net,REJECT
 ^https?:\/\/interface\d?\.music\.163\.com\/eapi\/link\/(scene\/show|position\/show\/strategy) reject-dict
 
 [Script]
-http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/top\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js, requires-body=true, binary-body-mode=true, timeout=20, argument="top_keep={{{top_keep}}}&bottom_hide={{{bottom_hide}}}", tag=网易云顶部标签
-http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js, requires-body=true, binary-body-mode=true, timeout=20, argument="top_keep={{{top_keep}}}&bottom_hide={{{bottom_hide}}}", tag=网易云底部标签
+http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/top\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=3, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云顶部标签
+http-response ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=3, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云底部标签
 
-http-response ^https?:\/\/interface\d?\.music\.163\.com\/api\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js, requires-body=true, binary-body-mode=true, timeout=20, argument="top_keep={{{top_keep}}}&bottom_hide={{{bottom_hide}}}", tag=网易云底部标签2
+http-response ^https?:\/\/interface\d?\.music\.163\.com\/api\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/wy-tab.js?v=3, requires-body=true, binary-body-mode=true, timeout=20, argument={{{top_keep}}};{{{bottom_hide}}}, tag=网易云底部标签2
 
 [MITM]
 hostname = interface.music.163.com, interface3.music.163.com, interface6.music.163.com, interface9.music.163.com, ipv4.music.163.com

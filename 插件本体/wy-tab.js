@@ -202,13 +202,13 @@
           if (i > 0) args[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
         });
       } else if (argStr) {
-        var parts = argStr.split(",");
+        var parts = argStr.split(";");
         args.top_keep = parts[0];
         args.bottom_hide = parts[1];
       }
     } catch (e) {}
-    var topKeep = (args.top_keep || "推荐").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
-    var bottomHide = (args.bottom_hide || "关注").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
+    var topKeep = (args.top_keep || "推荐").split(/[,|]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var bottomHide = (args.bottom_hide || "关注").split(/[,|]/).map(function (x) { return x.trim(); }).filter(Boolean);
     if (url.indexOf("/api/link/home/framework/tab") >= 0) {
       var raw0 = $response.bodyBytes || $response.body;
       var bytes0 = typeof raw0 === "string" ? utf8Encode(raw0) : Array.prototype.slice.call(raw0);
