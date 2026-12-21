@@ -238,6 +238,28 @@
       plain = un;
     }
     var obj = JSON.parse(utf8Decode(plain));
+    if (url.indexOf("/link/page/rcmd/resource/show") !== -1) {
+      var blocks = obj && obj.data && obj.data.blocks;
+      if (!Array.isArray(blocks)) { $done({}); return; }
+      var changed = false;
+      obj.data.blocks = blocks.filter(function (b) {
+        var banners = b && b.nativeData && b.nativeData.banners;
+        if (!Array.isArray(banners) || !banners.length) return true;
+        var kept = banners.filter(function (bn) {
+          return !(bn && (bn.adDispatchJson || bn.typeTitle === "广告" || bn.fromAd || bn.showAdTag));
+        });
+        if (kept.length !== banners.length) changed = true;
+        if (!kept.length) return false;
+        b.nativeData.banners = kept;
+        return true;
+      });
+      if (!changed || !obj.data.blocks.length) { $done({}); return; }
+      var outB = utf8Encode(JSON.stringify(obj));
+      if (wasGzip) outB = gzip(outB);
+      var outR = new Uint8Array(aesEncrypt(outB));
+      $done({ body: outR, bodyBytes: outR });
+      return;
+    }
     var list = obj && obj.data && obj.data.commonResourceList;
     if (!Array.isArray(list)) { $done({}); return; }
 
