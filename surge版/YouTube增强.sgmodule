@@ -1,0 +1,42 @@
+#!name=YouTube 增强
+
+#!desc=去广告;开启后台播放、画中画、最高 4 倍速和随行模式控制。\n基于 Maasea 的代码 (Apache-2.0),中文复刻自 gholts/surge。
+
+#!category=ZTTYBB
+
+#!arguments=block_upload:true,block_shorts:false,auto_hd:true,block_games:true,block_vertical_live:false,jump_ahead:true,block_store:true,block_ai:true,on_the_go:true
+
+#!arguments-desc=block_upload: 移除上传标签\nblock_shorts: 移除 Shorts 标签\nauto_hd: 优先最高可用分辨率;有 Premium 时用 Premium 码率\nblock_games: 移除首页小游戏 (Playables)\nblock_vertical_live: 移除首页竖屏直播\njump_ahead: 开启 Jump Ahead 跳到精彩片段按钮\nblock_store: 移除创作者商店、商品卡片和浮层\nblock_ai: 移除 Ask、AI 摘要等相关控件\non_the_go: 界面组件可用时开启随行模式 (On-the-go) 控制
+
+#!requirement=SYSTEM = 'iOS'
+
+
+[Script]
+
+YouTube广告中断 = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js
+
+YouTube响应处理 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/response.js,argument="blockUpload={{{block_upload}}}&blockShorts={{{block_shorts}}}&blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}"
+
+YouTube密钥 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:config|log_event)(?:\?.*)?$,requires-body=1,max-size=4194304,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/key.js
+
+# 探测请求带 owc=yes/1、pai=0、pvi=0;带序号或已确认的播放请求保留。
+
+YouTube播放流 = type=http-response,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/ump.js,argument="blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}"
+
+YouTube播放初始化 = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js,argument="autoHd={{{auto_hd}}}"
+
+YouTube自动高清 = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js,argument="autoHd={{{auto_hd}}}" #!REQUIREMENT "'{{{auto_hd}}}' == 'true'"
+
+YouTube日志事件 = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js
+
+
+[URL Rewrite]
+
+^https:\/\/www\.youtube\.com\/(pagead|pcs)\/ - reject
+
+^https:\/\/s\.youtube\.com\/api\/stats\/ads - reject
+
+
+[MITM]
+
+hostname = %APPEND% *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com
