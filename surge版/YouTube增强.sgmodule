@@ -13,21 +13,21 @@
 
 [Script]
 
-YouTube广告中断 = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js
+YouTube广告中断 = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$,engine=jsc,script-update-interval=0,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js
 
-YouTube响应处理 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/yt-response.js?v=3,argument="blockUpload={{{block_upload}}}&blockShorts={{{block_shorts}}}&blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}&topKeep={{{top_keep}}}"
+YouTube响应处理 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-update-interval=0,script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/yt-response.js?v=4,argument="blockUpload={{{block_upload}}}&blockShorts={{{block_shorts}}}&blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}&topKeep={{{top_keep}}}"
 
-YouTube密钥 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:config|log_event)(?:\?.*)?$,requires-body=1,max-size=4194304,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/key.js
+YouTube密钥 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:config|log_event)(?:\?.*)?$,requires-body=1,max-size=4194304,binary-body-mode=1,engine=jsc,script-update-interval=0,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/key.js
 
 # 探测请求带 owc=yes/1、pai=0、pvi=0;带序号或已确认的播放请求保留。
 
-YouTube播放流 = type=http-response,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/ump.js,argument="blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}"
+YouTube播放流 = type=http-response,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=webview,script-update-interval=0,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/ump.js,argument="blockGames={{{block_games}}}&blockVerticalLive={{{block_vertical_live}}}&jumpAhead={{{jump_ahead}}}&autoHd={{{auto_hd}}}&blockStore={{{block_store}}}&blockAi={{{block_ai}}}&onTheGo={{{on_the_go}}}"
 
-YouTube播放初始化 = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js,argument="autoHd={{{auto_hd}}}"
+YouTube播放初始化 = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-update-interval=0,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js,argument="autoHd={{{auto_hd}}}"
 
-YouTube自动高清 = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js,argument="autoHd={{{auto_hd}}}" #!REQUIREMENT "'{{{auto_hd}}}' == 'true'"
+YouTube自动高清 = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$,requires-body=1,max-size=1048576,binary-body-mode=1,engine=jsc,script-update-interval=0,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js,argument="autoHd={{{auto_hd}}}" #!REQUIREMENT "'{{{auto_hd}}}' == 'true'"
 
-YouTube日志事件 = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js
+YouTube日志事件 = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$,engine=jsc,script-update-interval=0,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js
 
 
 [URL Rewrite]
