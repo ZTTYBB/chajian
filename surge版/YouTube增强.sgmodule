@@ -4,9 +4,9 @@
 
 #!category=ZTTYBB
 
-#!arguments=block_upload:true,block_shorts:true,auto_hd:true,block_games:true,block_vertical_live:false,jump_ahead:true,block_store:true,block_ai:true,on_the_go:true
+#!arguments=block_upload:true,block_shorts:true,auto_hd:true,block_games:true,block_vertical_live:false,jump_ahead:true,block_store:true,block_ai:true,on_the_go:true,top_keep:"首页,订阅"
 
-#!arguments-desc=block_upload: 移除上传标签\nblock_shorts: 移除 Shorts 标签\nauto_hd: 优先最高可用分辨率;有 Premium 时用 Premium 码率\nblock_games: 移除首页小游戏 (Playables)\nblock_vertical_live: 移除首页竖屏直播\njump_ahead: 开启 Jump Ahead 跳到精彩片段按钮\nblock_store: 移除创作者商店、商品卡片和浮层\nblock_ai: 移除 Ask、AI 摘要等相关控件\non_the_go: 界面组件可用时开启随行模式 (On-the-go) 控制
+#!arguments-desc=block_upload: 移除上传标签\nblock_shorts: 移除 Shorts 标签\nauto_hd: 优先最高可用分辨率;有 Premium 时用 Premium 码率\nblock_games: 移除首页小游戏 (Playables)\nblock_vertical_live: 移除首页竖屏直播\njump_ahead: 开启 Jump Ahead 跳到精彩片段按钮\nblock_store: 移除创作者商店、商品卡片和浮层\nblock_ai: 移除 Ask、AI 摘要等相关控件\non_the_go: 界面组件可用时开启随行模式 (On-the-go) 控制\ntop_keep: 顶部保留的标签,多个用英文逗号 , 分隔。全部标签:首页、订阅、音乐、直播、播客、更多(默认只留首页,订阅)
 
 #!requirement=SYSTEM = 'iOS'
 
@@ -29,6 +29,8 @@ YouTube自动高清 = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\
 
 YouTube日志事件 = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$,engine=jsc,script-path=https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js
 
+
+YouTube顶部标签 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/browse(?:\?.*)?$,requires-body=1,max-size=8388608,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/ZTTYBB/chajian/main/%E6%8F%92%E4%BB%B6%E6%9C%AC%E4%BD%93/yt-chips.js?v=1,argument={{{top_keep}}}
 
 [URL Rewrite]
 
