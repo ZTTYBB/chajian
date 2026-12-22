@@ -103,7 +103,6 @@
       var bytes = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
       var out = filterChips(bytes, keep);
       if (out) {
-        try { $notification.post("yt-chips", "顶部标签已过滤", "只留 " + keep.join(",")); } catch (e) {}
         globalThis.__ytFiltered = out;
         try { $response.body = out; } catch (e) {}
       }
