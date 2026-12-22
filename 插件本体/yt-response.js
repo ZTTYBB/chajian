@@ -59,14 +59,7 @@
       return new TextDecoder("utf-8").decode(t.data);
     } catch (e) { return null; }
   }
-  try {
-    var argStr = String(typeof $argument !== "undefined" && $argument ? $argument : "");
-    var m = argStr.match(/(?:^|&)topKeep=([^&]*)/);
-    var keep = (m ? decodeURIComponent(m[1]) : "首页,订阅")
-      .split(/[,|]/).map(function (x) { return x.trim(); }).filter(Boolean);
-    if (!(($request && $request.url) || "").match(/\/youtubei\/v1\/browse/)) return;
-    var raw = $response.bodyBytes || $response.body;
-    var bytes = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
+  function filterChips(bytes, keep) {
     var top = parse(bytes);
     var changed = false;
     var outTop = top.map(function (f) {
@@ -77,34 +70,62 @@
         var sc = parse(c.data);
         var tabs = sc.filter(function (x) { return x.no === 1 && x.wire === 2; });
         if (tabs.length < 2) return c.raw;
+        var localChanged = false;
         var kept = sc.filter(function (x) {
           if (x.no !== 1 || x.wire !== 2) return true;
           var title = titleOf(x.data);
           if (!title) return true;
           var ok = keep.some(function (k) { return title.indexOf(k) >= 0; });
-          if (!ok) changed = true;
+          if (!ok) localChanged = true;
           return ok;
         });
-        if (!changed) return c.raw;
+        if (!localChanged) return c.raw;
+        changed = true;
         return wrap(58173949, concat(kept.map(function (x) { return x.raw; })));
       });
-      return changed ? wrap(9, concat(outContent)) : f.raw;
+      return wrap(9, concat(outContent));
     });
-    if (!changed) { return; }
-    try { $notification.post("yt-chips", "顶部标签已过滤", "只留 " + keep.join(",")); } catch (e) {}
-    var out = concat(outTop);
-    $response.body = out;
-    globalThis.__ytFiltered = out;
+    return changed ? concat(outTop) : null;
+  }
+  try {
+    var argStr = String(typeof $argument !== "undefined" && $argument ? $argument : "");
+    var m = argStr.match(/(?:^|&)topKeep=([^&]*)/);
+    var keep = (m ? decodeURIComponent(m[1]) : "首页,订阅")
+      .split(/[,|]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if ((($request && $request.url) || "").match(/\/youtubei\/v1\/browse/)) {
+      globalThis.__ytFilterChips = function (body) {
+        try {
+          var b = body instanceof Uint8Array ? body : new Uint8Array(body);
+          return filterChips(b, keep);
+        } catch (e) { return null; }
+      };
+      var raw = $response.bodyBytes || $response.body;
+      var bytes = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
+      var out = filterChips(bytes, keep);
+      if (out) {
+        try { $notification.post("yt-chips", "顶部标签已过滤", "只留 " + keep.join(",")); } catch (e) {}
+        globalThis.__ytFiltered = out;
+        try { $response.body = out; } catch (e) {}
+      }
+    }
   } catch (e) {}
 })();
 
 
-// 原版无改动时调 $done() 空返回,Surge 会发原始 body 把标签过滤丢掉;这里兜住空返回,改发过滤后的 body
+// 兜住最终 $done:原版无改动调 $done() 空参时改发预过滤 body;原版有改动带 body 返回时,
+// 对最终交付的 body 再滤一遍(不依赖 $response.body 是否可写,避免原版从未过滤数据重序列化把标签带回来)
 (function () {
   var realDone = $done;
   $done = function (r) {
-    if ((!r || !r.body) && globalThis.__ytFiltered) realDone({ body: globalThis.__ytFiltered });
-    else realDone(r);
+    try {
+      if (r && r.body && globalThis.__ytFilterChips) {
+        var f = globalThis.__ytFilterChips(r.body);
+        if (f) r = { body: f };
+      } else if ((!r || !r.body) && globalThis.__ytFiltered) {
+        r = { body: globalThis.__ytFiltered };
+      }
+    } catch (e) {}
+    realDone(r);
   };
 })();
 
