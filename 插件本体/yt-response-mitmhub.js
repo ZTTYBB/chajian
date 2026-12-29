@@ -5,6 +5,9 @@ if (typeof TextEncoder === "undefined") {
 if (typeof TextDecoder === "undefined") {
   globalThis.TextDecoder = class { decode(a){ let s=""; const u=a instanceof Uint8Array?a:new Uint8Array(a); for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]); try{return decodeURIComponent(escape(s));}catch(e){return s;} } };
 }
+// mitmhub binaryBody: $response.bodyBytes is Uint8Array; Surge scripts expect $response.body
+try { if (typeof $response !== "undefined" && $response.bodyBytes && !($response.body instanceof Uint8Array)) $response.body = $response.bodyBytes; } catch(e) {}
+try { if (typeof $request !== "undefined" && $request.bodyBytes && !($request.body instanceof Uint8Array)) $request.body = $request.bodyBytes; } catch(e) {}
 // YouTube 增强合并脚本:顶部标签过滤(只留 topKeep)+ 原版 gholts/surge response.js 去广告 (基于 Maasea, Apache-2.0)
 // YouTube 顶部标签过滤:只保留指定标签(默认 首页,订阅)
 // 数据为 protobuf: Browse.field9 -> 58173949(singleColumn) -> field1(tabs,重复) -> 58174010(tabRenderer) -> field2(标题)
