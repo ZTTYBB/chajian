@@ -26,20 +26,20 @@ try { if (typeof $request !== "undefined" && $request.bodyBytes && !($request.bo
    outer:for(var i=0;i+n.length<=b.length;i++){for(var j=0;j<n.length;j++)if(b[i+j]!==n[j])continue outer;return true;}return false;}
   function isBadSection(data){return contains(data,"shorts-shelf-item")||contains(data,"news_shelf");}
   // path: 9 -> 58173949 -> 1(tab) -> 58174010 -> 4 -> 49399797 -> 1(section, repeated)
-  var PATH=[9,58173949,1,58174010,4,49399797];
-  function rebuild(b,depth){
+  var PATHS=[[9,58173949,1,58174010,4,49399797],[10,49399797]];
+  function rebuild(b,path,depth){
    var fields=parse(b),parts=[],changed=false;
    for(var k=0;k<fields.length;k++){var f=fields[k];
-    if(depth<PATH.length&&f.no===PATH[depth]&&f.wire===2){
-     var inner=rebuild(f.data,depth+1);
+    if(depth<path.length&&f.no===path[depth]&&f.wire===2){
+     var inner=rebuild(f.data,path,depth+1);
      if(inner){parts.push(wrap(f.no,inner));changed=true;}else parts.push(f.raw);
-    }else if(depth===PATH.length&&f.no===1&&f.wire===2&&isBadSection(f.data)){
+    }else if(depth===path.length&&f.no===1&&f.wire===2&&isBadSection(f.data)){
      changed=true; // drop section
     }else parts.push(f.raw);
    }
    return changed?cat(parts):null;
   }
-  var out=rebuild(body,0);
+  var out=null;for(var pi=0;pi<PATHS.length&&!out;pi++)out=rebuild(body,PATHS[pi],0);
   if(out){$response.body=out;try{$response.bodyBytes=out;}catch(e){}}
  }catch(e){}
 })();
