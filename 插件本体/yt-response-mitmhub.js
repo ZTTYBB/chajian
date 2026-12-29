@@ -39,8 +39,24 @@ try { if (typeof $request !== "undefined" && $request.bodyBytes && !($request.bo
    }
    return changed?cat(parts):null;
   }
-  var out=null;for(var pi=0;pi<PATHS.length&&!out;pi++)out=rebuild(body,PATHS[pi],0);
+  function filterBody(b){for(var pi=0;pi<PATHS.length;pi++){var o=rebuild(b,PATHS[pi],0);if(o)return o;}return null;}
+  var out=filterBody(body);
   if(out){$response.body=out;try{$response.bodyBytes=out;}catch(e){}}
+  // original script may call $done() empty, discarding prefix change; intercept final delivery
+  if(typeof $done==="function"){
+   var realDone=$done;
+   globalThis.$done=function(result){
+    try{
+     if(result&&(result.body||result.bodyBytes)){
+      var rb=result.bodyBytes||result.body;
+      if(rb instanceof Uint8Array){var fo=filterBody(rb);if(fo){result.body=fo;result.bodyBytes=fo;}}
+      return realDone(result);
+     }
+     if(out)return realDone({body:out,bodyBytes:out});
+    }catch(e){}
+    return realDone(result);
+   };
+  }
  }catch(e){}
 })();
 // YouTube 增强合并脚本:顶部标签过滤(只留 topKeep)+ 原版 gholts/surge response.js 去广告 (基于 Maasea, Apache-2.0)
