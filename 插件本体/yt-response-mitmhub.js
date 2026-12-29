@@ -8,6 +8,41 @@ if (typeof TextDecoder === "undefined") {
 // mitmhub binaryBody: $response.bodyBytes is Uint8Array; Surge scripts expect $response.body
 try { if (typeof $response !== "undefined" && $response.bodyBytes && !($response.body instanceof Uint8Array)) $response.body = $response.bodyBytes; } catch(e) {}
 try { if (typeof $request !== "undefined" && $request.bodyBytes && !($request.body instanceof Uint8Array)) $request.body = $request.bodyBytes; } catch(e) {}
+// Remove Shorts shelf + news shelf sections from browse feed (keep horizontal videos)
+(function(){
+ try{
+  if(typeof $response==="undefined")return;
+  var body=$response.bodyBytes||$response.body;
+  if(!(body instanceof Uint8Array)||!body.length)return;
+  function rv(b,i){var r=0,s=0;while(i<b.length){var x=b[i++];r+=(x&127)*Math.pow(2,s);if(!(x&128))return[r,i];s+=7;if(s>56)throw 0;}throw 0;}
+  function parse(b){var out=[],i=0;while(i<b.length){var st=i,t=rv(b,i);i=t[1];var no=Math.floor(t[0]/8),w=t[0]&7,data=null;if(!no)throw 0;
+   if(w===0){i=rv(b,i)[1];}else if(w===2){var l=rv(b,i);i=l[1];if(i+l[0]>b.length)throw 0;data=b.subarray(i,i+l[0]);i+=l[0];}
+   else if(w===1)i+=8;else if(w===5)i+=4;else throw 0;
+   if(i>b.length)throw 0;out.push({no:no,wire:w,raw:b.subarray(st,i),data:data});}return out;}
+  function enc(n){var o=[];do{var x=n%128;n=Math.floor(n/128);o.push(n?x|128:x);}while(n);return o;}
+  function wrap(no,data){var h=enc(no*8+2).concat(enc(data.length));var o=new Uint8Array(h.length+data.length);o.set(h,0);o.set(data,h.length);return o;}
+  function cat(parts){var l=0;parts.forEach(function(p){l+=p.length;});var o=new Uint8Array(l),x=0;parts.forEach(function(p){o.set(p,x);x+=p.length;});return o;}
+  function contains(b,str){var n=[];for(var i=0;i<str.length;i++)n.push(str.charCodeAt(i));
+   outer:for(var i=0;i+n.length<=b.length;i++){for(var j=0;j<n.length;j++)if(b[i+j]!==n[j])continue outer;return true;}return false;}
+  function isBadSection(data){return contains(data,"shorts-shelf-item")||contains(data,"news_shelf");}
+  // path: 9 -> 58173949 -> 1(tab) -> 58174010 -> 4 -> 49399797 -> 1(section, repeated)
+  var PATH=[9,58173949,1,58174010,4,49399797];
+  function rebuild(b,depth){
+   var fields=parse(b),parts=[],changed=false;
+   for(var k=0;k<fields.length;k++){var f=fields[k];
+    if(depth<PATH.length&&f.no===PATH[depth]&&f.wire===2){
+     var inner=rebuild(f.data,depth+1);
+     if(inner){parts.push(wrap(f.no,inner));changed=true;}else parts.push(f.raw);
+    }else if(depth===PATH.length&&f.no===1&&f.wire===2&&isBadSection(f.data)){
+     changed=true; // drop section
+    }else parts.push(f.raw);
+   }
+   return changed?cat(parts):null;
+  }
+  var out=rebuild(body,0);
+  if(out){$response.body=out;try{$response.bodyBytes=out;}catch(e){}}
+ }catch(e){}
+})();
 // YouTube 增强合并脚本:顶部标签过滤(只留 topKeep)+ 原版 gholts/surge response.js 去广告 (基于 Maasea, Apache-2.0)
 // YouTube 顶部标签过滤:只保留指定标签(默认 首页,订阅)
 // 数据为 protobuf: Browse.field9 -> 58173949(singleColumn) -> field1(tabs,重复) -> 58174010(tabRenderer) -> field2(标题)
