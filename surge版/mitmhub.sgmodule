@@ -1,0 +1,17 @@
+#!name=mitmhub 分流 (X + YouTube)
+#!desc=X 与 YouTube 域名经现有香港节点分流到学长 mitmhub 解密去广告,Surge 本地排除双重 MITM。停用本模块即恢复本地处理(需同时启用 YouTube 增强模块)。
+#!category=ZTTYBB
+
+[Proxy]
+mitmhub = http, 61.18.133.22, 8888, underlying-proxy=香港自动策略
+
+[Rule]
+DOMAIN-SUFFIX,x.com,mitmhub
+DOMAIN-SUFFIX,twitter.com,mitmhub
+DOMAIN-SUFFIX,googlevideo.com,mitmhub
+DOMAIN,youtubei.googleapis.com,mitmhub
+DOMAIN,www.youtube.com,mitmhub
+DOMAIN,s.youtube.com,mitmhub
+
+[MITM]
+hostname = %INSERT% -x.com, -*.x.com, -twitter.com, -*.twitter.com, -*.googlevideo.com, -youtubei.googleapis.com, -www.youtube.com, -s.youtube.com
